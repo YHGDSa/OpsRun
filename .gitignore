@@ -2,3 +2,13 @@ __pycache__/
 *.pyc
 .runs/
 .venv/
+
+# Local phase-three runtime state
+data/opsrun-app/
+config/targets.yaml
+.app-test-tmp/
+
+# Local phase-three runtime state
+data/opsrun-app/
+config/targets.yaml
+.app-test-tmp/

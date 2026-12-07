@@ -1,0 +1,28 @@
+{
+  "release": "opsrun-phase3-v0.3.0-20261207",
+  "date": "2026-12-07",
+  "archive_bytes": 251482,
+  "archive_sha256": "da11c051c85b564b35ff12f2f8b87a327c5da4997be98aaff68a61d4d350d45a",
+  "payload_files_including_manifest": 111,
+  "repository_tests": {
+    "passed": 160,
+    "subtests_passed": 291,
+    "warnings": 2,
+    "seconds": 34.31
+  },
+  "extracted_archive_tests": {
+    "passed": 160,
+    "subtests_passed": 291,
+    "warnings": 2,
+    "seconds": 33.63,
+    "command": "python -B -m pytest tests tests_app -q",
+    "environment": "existing local venv, Python 3.11.9; not a fresh dependency install"
+  },
+  "archive_crc": "passed",
+  "payload_sha256": "all matched",
+  "frozen_v1_manifest_files_verified": 445,
+  "pip_check": "No broken requirements found",
+  "secret_literal_allowlist_scan": "passed; not a guarantee of public-release sanitization",
+  "remote_operations": 0,
+  "paid_model_requests": 0
+}

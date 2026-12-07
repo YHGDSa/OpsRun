@@ -1,0 +1,21 @@
+host:
+  name: ubuntu-nas
+  docker_socket: unix:///var/run/docker.sock
+  runbooks_dir: ../runbooks
+  docker_data_dir: /var/lib/docker
+watcher:
+  enabled: false
+  interval_seconds: 120
+  cooldown_seconds: 900
+targets:
+  - id: demo-app
+    display_name: Demo Web App
+    container_name: opsrun-demo-app
+    mode: repairable
+    allowed_actions: [start_container, restart_container]
+    probe:
+      type: http
+      url: http://127.0.0.1:18080/health
+      expected_status: 200
+      timeout_seconds: 3
+    runbook_tags: [demo, http]

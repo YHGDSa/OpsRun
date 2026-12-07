@@ -1,0 +1,10 @@
+# Compatible with the frozen v1 LangGraph/checkpoint ABI; no v1 lock edits.
+langgraph==0.2.76
+langgraph-checkpoint==2.1.2
+langgraph-checkpoint-sqlite==2.0.11
+fastapi==0.165.1
+uvicorn==0.55.0
+PyYAML>=6,<7
+httpx>=0.27,<1
+psutil==7.2.2
+pytest==9.2.0

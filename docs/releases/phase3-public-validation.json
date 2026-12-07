@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-07",
+  "scope": "public export candidate with four allowlisted offline v1 replay fixtures",
+  "tests": {
+    "passed": 160,
+    "subtests_passed": 291,
+    "warnings": 2,
+    "seconds": 37.31
+  },
+  "command": "python -B -m pytest tests tests_app -q",
+  "environment": "existing Python 3.11.9 project venv",
+  "remote_operations": 0,
+  "paid_model_requests": 0
+}

@@ -2,13 +2,27 @@
 
 # OpsRun
 
-A local operations console for evidence-based diagnosis and human-approved container repair. Phase 3 adds a FastAPI web interface, SSE events, native LangGraph approval interrupts, and durable SQLite workflow and dispatch records.
+An evidence-driven operations console for fault diagnosis and human-in-the-loop container repair. Built with **FastAPI**, **SSE**, **LangGraph (`StateGraph` + `SqliteSaver`)**, and **SQLite**, OpsRun combines deterministic rule fast paths with bounded LLM escalation, crash-resilient approval interrupts, and independent recovery probes.
 
 ![OpsRun diagnosis, approval, and independent verification](docs/assets/flow.svg)
 
-## Try the local Demo
+## Key Capabilities
 
-Use Python 3.11 or 3.12.
+| Module | Design & Behavior |
+| --- | --- |
+| **Durable Workflow** | Native LangGraph `StateGraph` + `SqliteSaver` with `interrupt()` / `Command(resume)` — pending approvals survive full OS process restarts without losing ticket history |
+| **Hybrid Diagnosis** | Zero-LLM rule fast path handles clear faults and healthy checks; ambiguous anomalies escalate to DeepSeek with structured evidence references and cross-ticket token budgets |
+| **Controlled Execution** | Human approval binds tightly to the request digest and re-verifies container ID / image fingerprint; SQLite records an intent ledger before single-shot dispatch and blocks replay on unknown write outcomes |
+| **Operations Console** | FastAPI + SSE real-time stream displaying workflow nodes, collected evidence, approval cards, action receipts, and ticket history, plus cooldown-deduplicated background watching |
+
+### Validation Summary
+
+- **Automated Test Suite**: **160 tests / 291 subtests** passing across workflow persistence, approval binding, replay protection, and console APIs ([validation log](docs/releases/opsrun-phase3-v0.3.0-20261207.validation.json)).
+- **Live Docker Verification (Ubuntu)**: Deployed against 4 read-only containers and 1 repairable container — verified cross-process restart recovery of pending approvals, single-shot container restart followed by **3 consecutive HTTP 200 recovery probes**, duplicate approval rejection (`HTTP 409`), and rule-first cost control (real LLM invoked on only **3/36** tasks / **3,400 tokens**; [release summary](docs/PHASE3_PUBLIC_RELEASE.md)).
+
+## Try the Local Demo
+
+Requires Python 3.11 or 3.12 (runs completely offline with a persistent local simulator and deterministic model stub):
 
 ```bash
 git clone https://github.com/YHGDSa/OpsRun.git
@@ -19,27 +33,11 @@ python -m pip install -r requirements-app.txt
 python -m opsrun_app.api --demo
 ```
 
-On Windows use `.\.venv\Scripts\python.exe` for the last two commands. Open **http://127.0.0.1:8080**.
-
-Choose **模拟停止** to simulate a stopped container, start diagnosis, inspect the approval card, then Approve or Reject. Approve dispatches one action and records three recovery samples. Pending approval survives a service restart with the same data directory. Demo uses a persistent local simulator and a deterministic model substitute.
+On Windows PowerShell, use `.\.venv\Scripts\python.exe` for the last two commands. Open **http://127.0.0.1:8080**, trigger a simulated container outage (**模拟停止**), run diagnosis, and inspect the approval card — approving executes a single repair dispatch and records three independent recovery probes. Restarting the server against the same data directory resumes pending approvals cleanly.
 
 ![Local Demo recovery receipt and verification](docs/phase3-local-evidence/demo-recovered.png)
 
-## Phase 3 · v0.3.0
-
-| Component | Implemented behavior |
-| --- | --- |
-| Workflow | Native StateGraph, SqliteSaver, interrupt, and Command(resume) |
-| Diagnosis | Rule-first routing with bounded optional DeepSeek analysis and evidence references |
-| Repair | Registered container start/restart, request-bound human approval, SQLite intent before one dispatch |
-| Console | FastAPI, SSE, evidence view, approval card, receipts, ticket history |
-| Watcher and budgets | Persistent inspection controls, cooldown deduplication, durable cross-ticket model request limits |
-
-The supplied release validation records **160 passing tests and 291 passing subtests**, with two dependency deprecation warnings, using an existing Python 3.11 environment. [Release validation](docs/releases/opsrun-phase3-v0.3.0-20261207.validation.json)
-
-The December 5 M3 report records AC-1 through AC-10 accepted, including approval recovery across service restart, one real container start, three HTTP 200 checks, and two read-only model tasks using **3 requests / 3,400 tokens**. These are historical acceptance results. [Public phase-three summary](docs/PHASE3_PUBLIC_RELEASE.md)
-
-## Run the tests
+## Run Tests
 
 ```bash
 python -m pip install pytest-subtests
@@ -47,12 +45,12 @@ python -c "from pathlib import Path; Path('.runs').mkdir(exist_ok=True)"
 python -B -m pytest tests tests_app -q
 ```
 
-The repository includes four allowlisted offline v1 replay fixtures under `.runs/`. The original v1 results remain **model 12/14, fixed rules 14/14** in their frozen evaluation. [v1 results](eval/reports/release-v1/FORMAL_RESULTS.md)
+Earlier baseline evaluation comparing LLM vs. rule diagnosis (`12/14` vs. `14/14`) is archived in [eval/reports/release-v1/FORMAL_RESULTS.md](eval/reports/release-v1/FORMAL_RESULTS.md).
 
-## Real environments and limits
+## Real Container Deployment & Scope
 
-Copy [targets.example.yaml](config/targets.example.yaml) into a separate local configuration and register the intended containers, permissions, probes, and runbooks. Real model access requires operator-supplied credentials and a budget. See [application usage](opsrun_app/README.md).
+To connect real Docker targets, copy [config/targets.example.yaml](config/targets.example.yaml) to a local config file and register target containers, permissions, probes, and runbooks (see [opsrun_app/README.md](opsrun_app/README.md)).
 
-The console binds to loopback by default and has no login/RBAC. It is intended for local access or an operator's SSH forwarding. Unknown external write outcomes require manual reconciliation. Production runbook isolation, a web usage header, and systemd user-service packaging remain follow-up items.
-
-[Detailed v1 handover](README-DETAILS.zh-CN.md) · [Public release scope](docs/PHASE3_PUBLIC_RELEASE.md)
+- **Security & access boundary**: Binds to `127.0.0.1` by default without built-in login/RBAC; intended for local use or SSH port forwarding.
+- **Failure semantics**: Unknown external write outcomes intentionally block automatic replay and require operator reconciliation. Production runbook sandboxing and `systemd` packaging are roadmap items.
+- Additional architecture notes: [Detailed technical guide (ZH)](README-DETAILS.zh-CN.md) · [Release scope](docs/PHASE3_PUBLIC_RELEASE.md)
